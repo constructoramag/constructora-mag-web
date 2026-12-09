@@ -41,15 +41,20 @@ function WorkProcessSection() {
 
     const [selectedIndex, setSelectedIndex] = useState(0);
 
-    const onSelect = useCallback((emblaApi) => {
+    const onSelect = useCallback(() => {
+        if (!emblaApi) return;
         setSelectedIndex(emblaApi.selectedScrollSnap());
-    }, []);
+    }, [emblaApi]);
 
     useEffect(() => {
         if (!emblaApi) return;
-        onSelect(emblaApi);
+        onSelect();
         emblaApi.on('select', onSelect);
         emblaApi.on('reInit', onSelect);
+        return () => {
+            emblaApi.off('select', onSelect);
+            emblaApi.off('reInit', onSelect);
+        };
     }, [emblaApi, onSelect]);
 
     return (

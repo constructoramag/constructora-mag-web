@@ -98,7 +98,8 @@ async function run() {
           }
 
           if (expected === 'https://www.constructoramag.cl/') {
-            return homeReady !== null && currentCanonical === expected;
+            const teamLoading = document.querySelector('#equipo .skeleton');
+            return homeReady !== null && !teamLoading && currentCanonical === expected;
           }
 
           const isStillLoading = !!(serviceLoading || projectLoading || contactLoading || animatePulse);

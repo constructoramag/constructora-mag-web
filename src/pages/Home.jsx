@@ -3,6 +3,7 @@ import VideoHero from '../components/VideoHero';
 import ProjectGallery from '../components/ProjectGallery';
 import BenefitsSection from '../components/BenefitsSection';
 import ServicesSection from '../components/ServicesSection';
+import TeamSection from '../components/TeamSection';
 
 import WorkProcessSection from '../components/WorkProcessSection';
 import { useSiteContent } from '../hooks/useSiteContent';
@@ -36,21 +37,17 @@ export default function Home() {
         )}
       </div>
 
-
-
-
-
       {/* Galería de proyectos (Evidencia antes de vender) */}
       <ProjectGallery featuredProjects={featuredProjects} />
-
-      {/* Por qué elegirnos (Confianza) */}
-      <BenefitsSection />
 
       {/* Proceso de Trabajo */}
       <WorkProcessSection />
 
       {/* Servicios */}
       <ServicesSection />
+
+      {/* Por qué elegirnos (Confianza) */}
+      <BenefitsSection />
 
       {/* Intro Familiar Teaser */}
       {homeAbout?.show && (
@@ -65,9 +62,7 @@ export default function Home() {
         </section>
       )}
 
-
-
-
+      <TeamSection />
     </div>
   );
 }

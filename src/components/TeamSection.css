@@ -1,5 +1,5 @@
 .team-section {
-  padding: var(--section-py) 0;
+  padding: var(--section-space) 0;
   background: var(--bg-deep);
 }
 

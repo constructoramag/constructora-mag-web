@@ -48,7 +48,7 @@ const TeamSection = () => {
                 <div className="container">
                     <div className="section-header">
                         <span className="section-eyebrow">Nuestro Equipo</span>
-                        <h2 className="section-title">El Grupo Familiar</h2>
+                        <h2 className="section-title">Las personas detrás de MAG</h2>
                     </div>
                     <div className="team-grid">
                         {[1, 2, 3].map((n) => (
@@ -67,7 +67,7 @@ const TeamSection = () => {
             <div className="container">
                 <div className="section-header">
                     <span className="section-eyebrow">Nuestro Equipo</span>
-                    <h2 className="section-title">El Grupo Familiar</h2>
+                    <h2 className="section-title">Las personas detrás de MAG</h2>
                     <p className="section-subtitle">
                         Conoce a los profesionales apasionados detrás de cada proyecto, asegurando calidad y confianza en cada obra que realizamos.
                     </p>
@@ -85,7 +85,7 @@ const TeamSection = () => {
                             <motion.div variants={itemVariants} key={member._id} className="team-card team-embla__slide">
                                 <div className="team-image-wrapper">
                                     {member.imageUrl && !member.imageUrl.includes('unsplash') && !member.imageUrl.includes('placeholder') ? (
-                                        <img src={member.imageUrl} alt={member.name} className="team-image" loading="lazy" />
+                                        <img src={member.imageUrl} alt={member.imageAlt || member.name} className="team-image" loading="lazy" />
                                     ) : (
                                         <div className="team-avatar-placeholder">
                                             <span>{getInitials(member.name)}</span>

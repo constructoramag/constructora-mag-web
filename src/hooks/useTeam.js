@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { client, isSanityConfigured } from '../lib/sanityClient';
 import { TEAM_QUERY } from '../lib/queries';
-import { siteContent as staticContent } from '../data/siteContent';
 
 export function useTeam() {
     const [team, setTeam] = useState([]);
@@ -10,7 +9,7 @@ export function useTeam() {
 
     useEffect(() => {
         if (!isSanityConfigured) {
-            setTeam(staticContent.team || []);
+            setTeam([]);
             setLoading(false);
             return;
         }
@@ -22,13 +21,13 @@ export function useTeam() {
                 setLoading(true);
                 const data = await client.fetch(TEAM_QUERY);
                 if (!cancelled) {
-                    setTeam(data?.length ? data : (staticContent.team || []));
+                    setTeam(data || []);
                     setError(null);
                 }
             } catch (err) {
                 if (!cancelled) {
                     console.warn('[useTeam] Sanity fetch failed:', err.message);
-                    setTeam(staticContent.team || []);
+                    setTeam([]);
                     setError(err);
                 }
             } finally {
