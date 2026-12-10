@@ -5,9 +5,9 @@ export default defineCliConfig({
     projectId: 'bdqq6fie',
     dataset: 'production'
   },
-  studioHost: 'constructora-mag-admin',
+  studioHost: 'panel-constructoramag',
   deployment: {
-    appId: 'rwwz7r7453dnlt1fhfgmnlei',
+    appId: 'cb98uccrho254d60iyzrh3qa',
     /**
      * Enable auto-updates for studios.
      * Learn more at https://www.sanity.io/docs/studio/latest-version-of-sanity#k47faf43faf56

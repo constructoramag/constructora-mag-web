@@ -30,6 +30,10 @@ Al importar el proyecto en Vercel, la configuración debe ser detectada automát
 
 El CMS está aislado en el directorio `constructora-mag-web/`.
 
+El Studio habitual es `panel-constructoramag` (app ID `cb98uccrho254d60iyzrh3qa`), configurado en `sanity.cli.js`. Se accede en https://www.sanity.io/@oYRdxT0ey/studio/cb98uccrho254d60iyzrh3qa. No confundirlo con el otro Studio `constructora-mag-admin` del mismo proyecto.
+
+La web y el Studio se despliegan por separado. Publicar el sitio en Vercel no actualiza los formularios de Sanity. Ambos usan el proyecto `bdqq6fie` y el dataset `production`: publicar contenido desde el Studio local también modifica el contenido real.
+
 Para desplegar actualizaciones del estudio:
 ```bash
 cd constructora-mag-web
@@ -37,7 +41,7 @@ npm install
 npm run deploy
 ```
 
-Sanity te solicitará un subdominio la primera vez (ej. `constructora-mag.sanity.studio`).
+El despliegue actualiza el Studio existente en `panel-constructoramag.sanity.studio` y en el acceso de Sanity indicado arriba. Antes de desplegar, se puede verificar el destino con `npm run deploy -- --dry-run --json`.
 
 ## 4. CORS en Sanity
 

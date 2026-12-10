@@ -198,6 +198,40 @@
 /* --------------------------------------------------------------------------
    2. INTRODUCCIÓN (Split Visual 50/50)
    -------------------------------------------------------------------------- */
+.service-template__description-container {
+  max-width: var(--qp-max-width);
+  margin: 0 auto;
+  color: var(--qp-text-sub);
+  overflow-wrap: anywhere;
+}
+
+.service-template__description-container p,
+.service-template__description-container ul,
+.service-template__description-container ol {
+  margin-bottom: 1.25rem;
+}
+
+.service-template__description-container h2,
+.service-template__description-container h3 {
+  color: #fff;
+  margin: 2rem 0 1rem;
+}
+
+.service-template__description-container ul,
+.service-template__description-container ol {
+  padding-left: 1.5rem;
+}
+
+.service-template__description-container a {
+  color: var(--qp-yellow);
+  text-decoration: underline;
+}
+
+.service-template__description-container img {
+  max-width: 100%;
+  height: auto;
+}
+
 .service-template__intro {
   background-color: var(--qp-dark-bg);
 }

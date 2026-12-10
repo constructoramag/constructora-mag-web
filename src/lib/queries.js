@@ -94,6 +94,7 @@ export const SERVICE_DETAIL_QUERY = `
     seo,
     "category": category->title,
     coverImage,
+    "imageUrl": coverImage.asset->url,
     intro,
     solutions,
     processSteps,

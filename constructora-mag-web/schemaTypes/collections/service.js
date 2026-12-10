@@ -113,11 +113,11 @@ export default {
     },
     {
       name: 'richDescription',
-      title: 'Descripción Detallada (Legacy / Libre)',
+      title: 'Descripción adicional (texto libre)',
       type: 'array',
       of: [{ type: 'block' }],
       group: 'content',
-      description: 'Opcional. Texto libre por si el esquema predefinido no es suficiente o para mantener retrocompatibilidad.'
+      description: 'Opcional. Complementa la introducción, las soluciones y el proceso con texto libre. Se muestra en la página del servicio.'
     },
 
     // --- EXTRAS ---

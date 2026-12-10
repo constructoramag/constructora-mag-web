@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import SEO from '../SEO';
+import SEO, { buildCanonicalUrl } from '../SEO';
+import RichTextRenderer from '../RichTextRenderer';
 import { quinchosPilotContent } from '../../data/quinchosPilotContent';
 import { urlFor } from '../../lib/sanityClient';
 import { useSiteContent } from '../../hooks/useSiteContent';
@@ -151,11 +152,11 @@ export default function ServiceDetailTemplate({ service }) {
   // IMÁGENES CON SOPORTE DE CROP/HOTSPOT MEDIANTE urlFor
   const beforeImgUrl = realProject?.beforeAfter?.beforeImage ? urlFor(realProject.beforeAfter.beforeImage).url() : null;
   const afterImgUrl = realProject?.beforeAfter?.afterImage ? urlFor(realProject.beforeAfter.afterImage).url() 
-                   : (realProject?.coverImage ? urlFor(realProject.coverImage).url() 
-                   : (service?.coverImage ? urlFor(service.coverImage).url() : '/images/hero-bg-opt.jpg'));
+                   : (realProject?.coverImage?.asset ? urlFor(realProject.coverImage).url()
+                   : (realProject?.imageUrl || service?.imageUrl || (service?.coverImage?.asset ? urlFor(service.coverImage).url() : '/images/hero-bg-opt.jpg')));
 
-  const heroCoverUrl = service?.coverImage ? urlFor(service.coverImage).url() : afterImgUrl;
-  const introImgUrl = service?.intro?.image ? urlFor(service.intro.image).url() : heroCoverUrl;
+  const heroCoverUrl = service?.coverImage?.asset ? urlFor(service.coverImage).url() : (service?.imageUrl || afterImgUrl);
+  const introImgUrl = service?.intro?.image?.asset ? urlFor(service.intro.image).url() : heroCoverUrl;
 
   // TEXTOS DE HERO
   const heroTitle = service?.title || content.hero.title;
@@ -164,6 +165,30 @@ export default function ServiceDetailTemplate({ service }) {
   // SEO
   const seoTitle = service?.seo?.metaTitle || `${heroTitle} | Constructora MAG`;
   const seoDesc = service?.seo?.metaDescription || heroSubtitle;
+  const schema = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      serviceType: heroTitle,
+      description: seoDesc,
+      url: buildCanonicalUrl(`/servicios/${service.slug}`),
+      provider: {
+        '@type': 'LocalBusiness',
+        name: 'Constructora MAG',
+        address: contact?.location,
+        telephone: contact?.phone1Display,
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: buildCanonicalUrl('/') },
+        { '@type': 'ListItem', position: 2, name: 'Servicios', item: buildCanonicalUrl('/servicios') },
+        { '@type': 'ListItem', position: 3, name: heroTitle, item: buildCanonicalUrl(`/servicios/${service.slug}`) },
+      ],
+    },
+  ];
 
   // INTRODUCCIÓN
   const introTitle = service?.intro?.title || content.intro.title;
@@ -211,6 +236,7 @@ export default function ServiceDetailTemplate({ service }) {
         description={seoDesc}
         canonical={`/servicios/${service?.slug || 'servicio'}`}
         ogImage={heroCoverUrl}
+        schema={schema}
       />
 
       {/* 1. HERO COMPACTO */}
@@ -271,6 +297,15 @@ export default function ServiceDetailTemplate({ service }) {
             >
               <SafeImage src={introImgUrl} alt={service?.intro?.image?.alt || introTitle} loading="lazy" />
             </motion.div>
+          </div>
+        </section>
+      )}
+
+      {/* Descripción libre conservada para todos los servicios */}
+      {service?.richDescription?.length > 0 && (
+        <section className="service-template__description">
+          <div className="service-template__description-container">
+            <RichTextRenderer content={service.richDescription} />
           </div>
         </section>
       )}
