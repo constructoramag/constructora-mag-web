@@ -1,127 +1,64 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import ProjectCard from './ProjectCard';
-import VideoModal from './VideoModal';
+import HomeProjectCard from './HomeProjectCard';
 import { useProjects } from '../hooks/useProjects';
 import './ProjectGallery.css';
 
-const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: { staggerChildren: 0.15 }
-    }
-};
-
-const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { 
-        opacity: 1, 
-        y: 0,
-        transition: { duration: 0.5, ease: 'easeOut' }
-    },
-    exit: { opacity: 0, scale: 0.9, transition: { duration: 0.2 } }
-};
-
-/**
- * ProjectGallery — Grid de proyectos.
- * Los datos vienen de Sanity (o fallback estático via useProjects hook).
- * Incluye skeleton loader mientras cargan los datos.
- */
 function ProjectGallery({ featuredProjects = [] }) {
-    const { data: projects, loading } = useProjects();
-    const [selectedProject, setSelectedProject] = useState(null);
-
-    // Lógica de prioridad: Si hay proyectos destacados desde Sanity, se usan esos.
-    // Si no, o si falla, se hace fallback a los primeros proyectos recientes.
-    const baseProjects = (featuredProjects && featuredProjects.length > 0) ? featuredProjects : projects;
-    const displayedProjects = baseProjects.slice(0, 3); // Max 3 proyectos en Home
+    const { data: projects, loading, error } = useProjects();
+    const selectedProjects = featuredProjects.filter(project => project?.slug);
+    const displayedProjects = (selectedProjects.length ? selectedProjects : projects.filter(project => project.slug)).slice(0, 3);
+    const isLoading = loading && selectedProjects.length === 0;
 
     return (
-        <section id="proyectos" className="project-gallery project-gallery--home section">
+        <section id="proyectos" className="project-gallery project-gallery--home section" aria-labelledby="home-projects-title">
             <div className="container">
-                {/* Header */}
-                <div className="section-header">
-                    <h2 className="section-title">PROYECTOS REALIZADOS</h2>
-                    <p className="section-subtitle">
-                        Explora el antes y después de nuestros proyectos y descubre cómo transformamos cada espacio.
-                    </p>
+                <div className="project-gallery__heading">
+                    <div className="project-gallery__intro">
+                        <span className="project-gallery__eyebrow">Proyectos realizados</span>
+                        <h2 id="home-projects-title" className="project-gallery__title">
+                            Obras reales.<br />
+                            <span>Espacios transformados.</span>
+                        </h2>
+                    </div>
+                    <div className="project-gallery__invitation">
+                        <p>Cada espacio tiene una historia. Conoce el resultado de nuestras obras y descubre cómo comenzó cada una.</p>
+                        <Link to="/proyectos" className="project-gallery__all-link">
+                            Ver todos los proyectos
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                                <path d="M5 19 19 5M5 5h14v14" />
+                            </svg>
+                        </Link>
+                    </div>
                 </div>
 
-
-
-                {/* Filtros ocultos en Home para mantener la simplicidad */}
-
-                {/* Skeleton loader */}
-                {loading && (
-                    <div className="gallery-grid">
-                        {Array.from({ length: 6 }).map((_, i) => (
-                            <div key={i} className="project-card project-card--skeleton">
-                                <div className="skeleton skeleton--media" />
-                                <div className="skeleton-info">
-                                    <div className="skeleton skeleton--title" />
-                                    <div className="skeleton skeleton--text" />
-                                    <div className="skeleton skeleton--text skeleton--text-short" />
-                                </div>
+                {isLoading ? (
+                    <div className="project-gallery__showcase" aria-busy="true" aria-label="Cargando proyectos">
+                        {[0, 1, 2].map(index => (
+                            <div key={index} className={`home-project home-project--loading ${index === 0 ? 'home-project--featured' : ''}`} aria-hidden="true">
+                                <div className="home-project__media skeleton" />
+                                <div className="home-project__loading-caption skeleton" />
                             </div>
                         ))}
                     </div>
-                )}
-
-                {/* Grid de proyectos */}
-                {!loading && (
-                    <motion.div 
-                        className="gallery-grid"
-                        variants={containerVariants}
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true, margin: "-50px" }}
-                    >
-                        <AnimatePresence mode="popLayout">
-                            {displayedProjects.map((project) => (
-                                <motion.div 
-                                    key={project._id} 
-                                    variants={itemVariants}
-                                    initial="hidden"
-                                    animate="visible"
-                                    exit="exit"
-                                    layout
-                                >
-                                    <ProjectCard
-                                        project={project}
-                                        onVideoClick={setSelectedProject}
-                                    />
-                                </motion.div>
-                            ))}
-                        </AnimatePresence>
-                    </motion.div>
-                )}
-
-                {/* Vacío */}
-                {!loading && projects.length === 0 && (
-                    <div className="gallery-empty">
-                        <p>No hay proyectos aún.</p>
+                ) : displayedProjects.length > 0 ? (
+                    <div className={`project-gallery__showcase project-gallery__showcase--${displayedProjects.length}`}>
+                        {displayedProjects.map((project, index) => (
+                            <HomeProjectCard key={project._id} project={project} featured={index === 0} />
+                        ))}
                     </div>
+                ) : (
+                    <p className="project-gallery__empty" role={error ? 'status' : undefined}>
+                        {error ? 'No pudimos cargar los proyectos. Intenta recargar la página.' : 'Pronto podrás conocer nuestras obras aquí.'}
+                    </p>
                 )}
 
-                {/* CTA */}
-                {!loading && projects.length > 0 && (
-                    <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-                        <Link to="/proyectos" className="btn btn--outline">
-                            Ver todos los proyectos
-                        </Link>
-                    </div>
+                {displayedProjects.some(project => project.beforeAfter?.beforeImageUrl && project.beforeAfter?.afterImageUrl) && (
+                    <p className="project-gallery__hint">
+                        <span aria-hidden="true">↔</span>
+                        Una obra, dos momentos. Pulsa «Antes / Después» y desliza para comparar.
+                    </p>
                 )}
             </div>
-
-            {/* Modal de video */}
-            {selectedProject && (
-                <VideoModal
-                    project={selectedProject}
-                    onClose={() => setSelectedProject(null)}
-                />
-            )}
         </section>
     );
 }

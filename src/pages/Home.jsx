@@ -4,10 +4,10 @@ import ProjectGallery from '../components/ProjectGallery';
 import BenefitsSection from '../components/BenefitsSection';
 import ServicesSection from '../components/ServicesSection';
 import TeamSection from '../components/TeamSection';
+import CompanyIntro from '../components/CompanyIntro';
 
 import WorkProcessSection from '../components/WorkProcessSection';
 import { useSiteContent } from '../hooks/useSiteContent';
-import { Link } from 'react-router-dom';
 
 export default function Home() {
   const { hero, homeAbout, featuredProjects, loading } = useSiteContent();
@@ -49,18 +49,7 @@ export default function Home() {
       {/* Por qué elegirnos (Confianza) */}
       <BenefitsSection />
 
-      {/* Intro Familiar Teaser */}
-      {homeAbout?.show && (
-        <section className="container" style={{ paddingTop: 'calc(var(--section-space) / 2)', paddingBottom: 'var(--section-space)', textAlign: 'center', maxWidth: '800px', margin: '0 auto' }}>
-          <h2 className="section-title" style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', marginBottom: '1.5rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-            {homeAbout.title}
-          </h2>
-          <p style={{ fontSize: 'clamp(1.1rem, 2.5vw, 1.35rem)', marginBottom: '2.5rem', fontWeight: 400, color: 'var(--text-secondary)', lineHeight: '1.8', fontFamily: 'var(--font-body)' }}>
-            {homeAbout.text}
-          </p>
-          <Link to="/nosotros" className="btn btn--outline">{homeAbout.cta}</Link>
-        </section>
-      )}
+      <CompanyIntro content={homeAbout} />
 
       <TeamSection />
     </div>
