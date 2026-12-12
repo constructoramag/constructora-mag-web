@@ -1,15 +1,17 @@
 import { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import HeroIntroCopy from './HeroIntroCopy';
 import './VideoHero.css';
 
 /**
  * VideoHero — Sección hero de pantalla completa premium con video y crossfade.
  */
-function VideoHero({ title, subtitle, cta, ctaSecondary, fallbackImage, fallbackImageUrl, fallbackImageLqip, videoUrl, heroImages = [] }) {
+function VideoHero({ title, subtitle, cta, ctaSecondary, fallbackImage, fallbackImageUrl, fallbackImageLqip, videoUrl, heroImages = [], contentReady = true }) {
     const ref = useRef(null);
     const [shouldMountVideo, setShouldMountVideo] = useState(false);
     const [isReducedMotion, setIsReducedMotion] = useState(false);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const [pauseRequested, setPauseRequested] = useState(null);
     const [isMobile, setIsMobile] = useState(() =>
         typeof window !== 'undefined' ? window.innerWidth <= 767 : false
     );
@@ -60,7 +62,17 @@ function VideoHero({ title, subtitle, cta, ctaSecondary, fallbackImage, fallback
 
     // Preparación de imágenes para Slideshow
     const validImages = heroImages?.filter(img => img?.url) || [];
-    const hasSlideshow = !finalVideoUrl && validImages.length > 1 && !isReducedMotion;
+    const hasSlideshow = !finalVideoUrl && validImages.length > 1;
+    const isPaused = pauseRequested ?? isReducedMotion;
+    const activeIndex = currentImageIndex % Math.max(validImages.length, 1);
+    const locationSuffix = title?.match(/\s+(en Santiago)\s*$/i);
+    const mainTitle = locationSuffix ? title.slice(0, locationSuffix.index).trim() : title;
+    const selectImage = index => {
+        const target = (index + validImages.length) % validImages.length;
+        setPauseRequested(true);
+        setLoadedIndices(previous => [...new Set([...previous, target, (target + 1) % validImages.length])]);
+        setCurrentImageIndex(target);
+    };
     const isTablet = typeof window !== 'undefined' && window.innerWidth <= 1024;
     
     // Lazy loading de imágenes: solo cargamos la actual y la siguiente
@@ -126,15 +138,15 @@ function VideoHero({ title, subtitle, cta, ctaSecondary, fallbackImage, fallback
 
     // Lógica del Slideshow
     useEffect(() => {
-        if (!hasSlideshow) return;
+        if (!hasSlideshow || isPaused) return;
 
         const interval = setInterval(() => {
             if (document.hidden) return; // Pausar cuando la pestaña está inactiva
             setCurrentImageIndex(prev => (prev + 1) % validImages.length);
-        }, 5500); // 5.5s visible + transiciones
+        }, 8000);
 
         return () => clearInterval(interval);
-    }, [hasSlideshow, validImages.length]);
+    }, [hasSlideshow, validImages.length, isPaused, activeIndex]);
 
     return (
         <section ref={ref} className="video-hero" aria-label="Sección principal">
@@ -177,7 +189,7 @@ function VideoHero({ title, subtitle, cta, ctaSecondary, fallbackImage, fallback
                     if (idx === 0) return null; // El primer slide ya está representado por el poster fijo
                     if (!loadedIndices.includes(idx)) return null;
                     
-                    const isCurrent = idx === currentImageIndex;
+                    const isCurrent = idx === activeIndex;
 
                     return (
                         <div
@@ -186,7 +198,6 @@ function VideoHero({ title, subtitle, cta, ctaSecondary, fallbackImage, fallback
                             style={{ 
                                 backgroundImage: `url(${getOptimizedUrl(img.url)})`,
                                 opacity: isCurrent ? 1 : 0,
-                                transition: 'opacity 1.5s ease-in-out',
                                 zIndex: isCurrent ? 2 : 1
                             }}
                         />
@@ -213,15 +224,10 @@ function VideoHero({ title, subtitle, cta, ctaSecondary, fallbackImage, fallback
             <div className="video-hero__vignette" />
 
             {/* Contenido (Aparece inmediatamente sobre el poster) */}
-            <motion.div 
-                className="video-hero__content"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+            <div
+                className="video-hero__content container"
             >
-
-                <h1 className="video-hero__title">{title}</h1>
-                <p className="video-hero__subtitle">{subtitle}</p>
+                <HeroIntroCopy title={title} mainTitle={mainTitle} location={locationSuffix?.[1]} subtitle={subtitle} ready={contentReady} />
                 <div className="video-hero__actions">
                     <a href="#contacto" className="btn btn--primary">
                         {cta}
@@ -230,17 +236,26 @@ function VideoHero({ title, subtitle, cta, ctaSecondary, fallbackImage, fallback
                         {ctaSecondary}
                     </a>
                 </div>
-            </motion.div>
+            </div>
 
-            {/* Scroll indicator */}
-            <motion.div 
-                className="video-hero__scroll-indicator"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1, duration: 1.5 }}
-            >
-                <span className="video-hero__scroll-arrow">↓</span>
-            </motion.div>
+            <div className="video-hero__footer container">
+                <a href="#proyectos" className="video-hero__discover">Conoce nuestras obras <span aria-hidden="true">↓</span></a>
+                {hasSlideshow && (
+                    <div className="video-hero__controls" role="group" aria-label="Fotografías de portada">
+                        <span className="video-hero__count" aria-live="off">{String(activeIndex + 1).padStart(2, '0')} <span>/ {String(validImages.length).padStart(2, '0')}</span></span>
+                        <button type="button" className="video-hero__previous" onClick={() => selectImage(activeIndex - 1)} aria-label="Fotografía anterior">←</button>
+                        <div className="video-hero__dots">
+                            {validImages.map((image, index) => (
+                                <button key={image.url + index} type="button" className="video-hero__dot" aria-label={`Mostrar fotografía ${index + 1}`} aria-pressed={activeIndex === index} onClick={() => selectImage(index)}><span /></button>
+                            ))}
+                        </div>
+                        <button type="button" className="video-hero__next" onClick={() => selectImage(activeIndex + 1)} aria-label="Fotografía siguiente">→</button>
+                        <button type="button" className="video-hero__play" onClick={() => setPauseRequested(!isPaused)} aria-label={isPaused ? 'Reanudar cambio automático de fotografías' : 'Pausar cambio automático de fotografías'}>
+                            <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">{isPaused ? <path d="m6 3 11 7-11 7Z" /> : <path d="M5 3h3v14H5zm7 0h3v14h-3z" />}</svg>
+                        </button>
+                    </div>
+                )}
+            </div>
         </section>
     );
 }

@@ -24,6 +24,7 @@ export default function Home() {
       <div id="inicio">
         {hero && (
           <VideoHero
+            contentReady={!loading}
             title={hero.title}
             subtitle={hero.subtitle}
             cta={hero.cta || "Solicita tu presupuesto sin costo"}
